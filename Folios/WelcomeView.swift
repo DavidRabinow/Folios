@@ -175,16 +175,31 @@ struct WelcomeView: View {
     // MARK: - Templates
 
     private var templatesSection: some View {
+        VStack(alignment: .leading, spacing: 28) {
+            templateGroup(
+                title: "Made by Folios · public demos",
+                caption: "Real decks you can open, edit, and present offline.",
+                templates: DemoDecks.publicDemos
+            )
+            templateGroup(
+                title: "Start blank",
+                caption: "Simple starters for a new deck.",
+                templates: DemoDecks.starters
+            )
+        }
+    }
+
+    private func templateGroup(title: String, caption: String, templates: [DemoDecks.Template]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Start from a free template")
+            Text(title)
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(SlidesChrome.ink)
-            Text("Editable locally — no account, no cloud.")
+            Text(caption)
                 .font(.system(size: 12))
                 .foregroundStyle(SlidesChrome.mute)
 
             LazyVGrid(columns: templateColumns, alignment: .leading, spacing: 18) {
-                ForEach(DemoDecks.all) { template in
+                ForEach(templates) { template in
                     templateCard(template)
                 }
             }
@@ -211,6 +226,10 @@ struct WelcomeView: View {
                 Text(template.subtitle)
                     .font(.system(size: 11))
                     .foregroundStyle(SlidesChrome.mute)
+                    .lineLimit(1)
+                Text(template.badge)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(SlidesChrome.blue)
                     .lineLimit(1)
             }
         }
@@ -331,7 +350,7 @@ struct WelcomeView: View {
     }
 
     private func newBlank() {
-        createAndOpen(deck: DemoDecks.all.first(where: { $0.id == "blank" })!.make(), suggestedName: "Untitled presentation")
+        createAndOpen(deck: DemoDecks.starters.first(where: { $0.id == "blank" })!.make(), suggestedName: "Untitled presentation")
     }
 
     private func openExisting() {

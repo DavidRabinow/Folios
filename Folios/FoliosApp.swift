@@ -119,7 +119,7 @@ struct FoliosApp: App {
     private func showAbout() {
         let alert = NSAlert()
         alert.messageText = "Folios"
-        alert.informativeText = "Offline presentation editor.\nOpen .pptx · Export PDF\nVersion 0.1.0 · 1280 × 720"
+        alert.informativeText = "Offline presentation editor.\nOpen .pptx · Export PDF\nVersion 0.2.0 (2) · 1280 × 720"
         alert.runModal()
     }
 
