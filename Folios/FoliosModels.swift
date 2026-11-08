@@ -4,7 +4,11 @@ import AppKit
 enum FoliosConstants {
     static let width: CGFloat = 1280
     static let height: CGFloat = 720
-    static let fonts = ["Arial", "Helvetica Neue", "Georgia", "Times New Roman", "Verdana", "Trebuchet MS", "Courier New"]
+    static let fonts = [
+        "Arial", "Helvetica Neue", "Helvetica", "Georgia", "Times New Roman",
+        "Verdana", "Trebuchet MS", "Courier New", "Avenir Next", "Futura",
+        "Palatino", "Gill Sans", "Optima", "Menlo"
+    ]
 }
 
 enum ElementKind: String, Codable, CaseIterable {
@@ -98,11 +102,19 @@ struct FoliosSlide: Identifiable, Codable, Equatable {
             hasher.combine(element.y)
             hasher.combine(element.w)
             hasher.combine(element.h)
+            hasher.combine(element.rotate)
             hasher.combine(element.text)
             hasher.combine(element.src.count)
             hasher.combine(element.fill)
+            hasher.combine(element.stroke)
+            hasher.combine(element.strokeWidth)
             hasher.combine(element.color)
             hasher.combine(element.size)
+            hasher.combine(element.font)
+            hasher.combine(element.bold)
+            hasher.combine(element.italic)
+            hasher.combine(element.underline)
+            hasher.combine(element.align.rawValue)
         }
         return hasher.finalize()
     }
@@ -187,7 +199,12 @@ enum FoliosCodec {
                 next.stroke = sanitizeColor(element.stroke, "#214b94")
                 next.strokeWidth = clamp(element.strokeWidth, 0, 20)
                 next.text = String(element.text.prefix(20_000))
-                next.font = FoliosConstants.fonts.contains(element.font) ? element.font : "Arial"
+                // Keep imported typefaces when the Mac can resolve them; otherwise fall back.
+                if FoliosConstants.fonts.contains(element.font) || NSFont(name: element.font, size: 12) != nil {
+                    next.font = element.font
+                } else {
+                    next.font = "Arial"
+                }
                 next.size = clamp(element.size, 6, 400)
                 next.leading = clamp(element.leading, 0.8, 3)
                 next.color = sanitizeColor(element.color, "#202124")

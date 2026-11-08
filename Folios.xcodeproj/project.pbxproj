@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		02EE63C8F4E14E8BFF30817B /* ColorSwatchButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38EB9F22D631CE4335B344B3 /* ColorSwatchButton.swift */; };
+		0AEB8EAE8DD26DE6EFAF7F8E /* SlidesChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0645D55F795F9076F1304E4C /* SlidesChrome.swift */; };
+		1087650A2ED40270BE6346DF /* FoliosLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E5926866E07DA1DB9E9CA5A /* FoliosLibrary.swift */; };
 		23F9B63813C01C41CE594746 /* RenderQATests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96873F2D99B8FFBB18592E42 /* RenderQATests.swift */; };
 		249AC77CFB923E648EC7272E /* FieldNotes.folios in Resources */ = {isa = PBXBuildFile; fileRef = 3C68AEC5962747F385821A94 /* FieldNotes.folios */; };
 		25048D3A2D9CEAC2342C6976 /* SlideCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69D0EFD66484B75F9FF284AC /* SlideCanvasView.swift */; };
@@ -21,6 +24,8 @@
 		7860606773EF3A43E1C574CE /* FieldNotesArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = C31BA4E4DA70A6A17AF18185 /* FieldNotesArtwork.swift */; };
 		88B42A2FBBA26FDB13BA34BE /* FieldNotesArt.svg in Resources */ = {isa = PBXBuildFile; fileRef = 40151224A204A6282681E9EA /* FieldNotesArt.svg */; };
 		AE6646A2A089DD542E6EDE7E /* RenderCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEE6C5A2369349D16FFBCF5B /* RenderCache.swift */; };
+		C176EBA229687A8A82BBD22A /* DemoDecks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 570122F92E7E6F647D950772 /* DemoDecks.swift */; };
+		C6DEFB635417F142EDF4CBE2 /* PrintExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B91BE09EF617B70BC093BF1C /* PrintExport.swift */; };
 		D21D2636F43ACC501678EF51 /* FoliosDocumentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBAE00FED9EC46736E333ED9 /* FoliosDocumentTests.swift */; };
 		E3DF412DCB6E52EF55AC3F81 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B88E025DC704B9366A377B4E /* AppDelegate.swift */; };
 		E608B20B9A95DF3809B9FF7A /* SampleDeck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44585959037C431DB12F419E /* SampleDeck.swift */; };
@@ -41,11 +46,15 @@
 
 /* Begin PBXFileReference section */
 		03726B85CFC3161E09000B39 /* FoliosModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoliosModels.swift; sourceTree = "<group>"; };
+		0645D55F795F9076F1304E4C /* SlidesChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlidesChrome.swift; sourceTree = "<group>"; };
+		0E5926866E07DA1DB9E9CA5A /* FoliosLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoliosLibrary.swift; sourceTree = "<group>"; };
 		10C6AA859B2773F2F612859E /* FoliosApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoliosApp.swift; sourceTree = "<group>"; };
 		272DDA50F5271986FAA975FA /* PPTXImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PPTXImporter.swift; sourceTree = "<group>"; };
+		38EB9F22D631CE4335B344B3 /* ColorSwatchButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorSwatchButton.swift; sourceTree = "<group>"; };
 		3C68AEC5962747F385821A94 /* FieldNotes.folios */ = {isa = PBXFileReference; path = FieldNotes.folios; sourceTree = "<group>"; };
 		40151224A204A6282681E9EA /* FieldNotesArt.svg */ = {isa = PBXFileReference; path = FieldNotesArt.svg; sourceTree = "<group>"; };
 		44585959037C431DB12F419E /* SampleDeck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleDeck.swift; sourceTree = "<group>"; };
+		570122F92E7E6F647D950772 /* DemoDecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDecks.swift; sourceTree = "<group>"; };
 		5F29CFB170E9276E64B2884D /* SlideRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlideRenderer.swift; sourceTree = "<group>"; };
 		60C165DBE6141269ADD1716D /* PPTXImportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PPTXImportTests.swift; sourceTree = "<group>"; };
 		67D79F82799FE756D7747674 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
@@ -58,6 +67,7 @@
 		AE506FF3F2B423ABF4BC946D /* PresentationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresentationView.swift; sourceTree = "<group>"; };
 		B31015DE34A6F2512D5F9062 /* FoliosDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoliosDocument.swift; sourceTree = "<group>"; };
 		B88E025DC704B9366A377B4E /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		B91BE09EF617B70BC093BF1C /* PrintExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrintExport.swift; sourceTree = "<group>"; };
 		C0CC9CBA602DE5215AD17CF1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C31BA4E4DA70A6A17AF18185 /* FieldNotesArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldNotesArtwork.swift; sourceTree = "<group>"; };
 		CA9528741645B158F42E6780 /* EditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorView.swift; sourceTree = "<group>"; };
@@ -117,19 +127,24 @@
 			children = (
 				072479D244AA587FE345D3CE /* Resources */,
 				B88E025DC704B9366A377B4E /* AppDelegate.swift */,
+				38EB9F22D631CE4335B344B3 /* ColorSwatchButton.swift */,
+				570122F92E7E6F647D950772 /* DemoDecks.swift */,
 				CA9528741645B158F42E6780 /* EditorView.swift */,
 				C31BA4E4DA70A6A17AF18185 /* FieldNotesArtwork.swift */,
 				10C6AA859B2773F2F612859E /* FoliosApp.swift */,
 				B31015DE34A6F2512D5F9062 /* FoliosDocument.swift */,
+				0E5926866E07DA1DB9E9CA5A /* FoliosLibrary.swift */,
 				03726B85CFC3161E09000B39 /* FoliosModels.swift */,
 				C0CC9CBA602DE5215AD17CF1 /* Info.plist */,
 				A9E00A60E76305D7EA5E66D9 /* PDFExport.swift */,
 				272DDA50F5271986FAA975FA /* PPTXImporter.swift */,
 				AE506FF3F2B423ABF4BC946D /* PresentationView.swift */,
+				B91BE09EF617B70BC093BF1C /* PrintExport.swift */,
 				DEE6C5A2369349D16FFBCF5B /* RenderCache.swift */,
 				44585959037C431DB12F419E /* SampleDeck.swift */,
 				69D0EFD66484B75F9FF284AC /* SlideCanvasView.swift */,
 				5F29CFB170E9276E64B2884D /* SlideRenderer.swift */,
+				0645D55F795F9076F1304E4C /* SlidesChrome.swift */,
 				67D79F82799FE756D7747674 /* WelcomeView.swift */,
 			);
 			path = Folios;
@@ -237,18 +252,23 @@
 			buildActionMask = 2147483647;
 			files = (
 				E3DF412DCB6E52EF55AC3F81 /* AppDelegate.swift in Sources */,
+				02EE63C8F4E14E8BFF30817B /* ColorSwatchButton.swift in Sources */,
+				C176EBA229687A8A82BBD22A /* DemoDecks.swift in Sources */,
 				58EB5620C436892BF26FC9CB /* EditorView.swift in Sources */,
 				7860606773EF3A43E1C574CE /* FieldNotesArtwork.swift in Sources */,
 				4F9CF66854552D43D7CF2CD8 /* FoliosApp.swift in Sources */,
 				FCA3E305F037D2CA992DD90B /* FoliosDocument.swift in Sources */,
+				1087650A2ED40270BE6346DF /* FoliosLibrary.swift in Sources */,
 				E8D159308C4116914FEF2D02 /* FoliosModels.swift in Sources */,
 				73A6E377D9F2300A7E7A7453 /* PDFExport.swift in Sources */,
 				EFAD6E648443372B5B1D9812 /* PPTXImporter.swift in Sources */,
 				4FCE04DB5DF8500FFB29DA34 /* PresentationView.swift in Sources */,
+				C6DEFB635417F142EDF4CBE2 /* PrintExport.swift in Sources */,
 				AE6646A2A089DD542E6EDE7E /* RenderCache.swift in Sources */,
 				E608B20B9A95DF3809B9FF7A /* SampleDeck.swift in Sources */,
 				25048D3A2D9CEAC2342C6976 /* SlideCanvasView.swift in Sources */,
 				6847CED967B04CFF07C8E1FD /* SlideRenderer.swift in Sources */,
+				0AEB8EAE8DD26DE6EFAF7F8E /* SlidesChrome.swift in Sources */,
 				5158E806653C00E94C8F2F68 /* WelcomeView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

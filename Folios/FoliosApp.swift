@@ -17,9 +17,14 @@ struct FoliosApp: App {
                 }
                 .keyboardShortcut("n", modifiers: .command)
 
-                Button("Welcome to Folios") {
-                    (NSApp.delegate as? AppDelegate)?.showWelcome()
+                Button("Home / Welcome…") {
+                    if let app = AppDelegate.shared {
+                        app.goHome()
+                    } else {
+                        NotificationCenter.default.post(name: .foliosShowWelcome, object: nil)
+                    }
                 }
+                .keyboardShortcut("1", modifiers: [.command, .shift])
             }
 
             CommandGroup(after: .newItem) {
@@ -28,6 +33,41 @@ struct FoliosApp: App {
                     openPowerPoint()
                 }
                 .keyboardShortcut("o", modifiers: .command)
+            }
+
+            CommandGroup(replacing: .printItem) {
+                Button("Print…") { notify("folios.print") }
+                    .keyboardShortcut("p", modifiers: .command)
+                Button("Export PDF…") { notify("folios.exportPDF") }
+                    .keyboardShortcut("e", modifiers: [.command, .shift])
+            }
+
+            CommandMenu("View") {
+                Button("Show Ruler") { notify("folios.toggleRulers") }
+                    .keyboardShortcut("r", modifiers: [.command, .shift])
+                Button("Show Speaker Notes") { notify("folios.toggleNotes") }
+                Divider()
+                Button("Fit") { NotificationCenter.default.post(name: Notification.Name("folios.zoomFit"), object: nil) }
+            }
+
+            CommandMenu("Insert") {
+                Button("Text Box") { notify("folios.insertText") }
+                    .keyboardShortcut("t", modifiers: [.command, .option])
+                Button("Rectangle") { notify("folios.insertRect") }
+                Button("Ellipse") { notify("folios.insertEllipse") }
+                Button("Line") { notify("folios.insertLine") }
+                Button("Image…") { notify("folios.insertImage") }
+            }
+
+            CommandMenu("Format") {
+                Button("Bold") { notify("folios.formatBold") }
+                    .keyboardShortcut("b", modifiers: .command)
+                Button("Italic") { notify("folios.formatItalic") }
+                    .keyboardShortcut("i", modifiers: .command)
+                Button("Underline") { notify("folios.formatUnderline") }
+                    .keyboardShortcut("u", modifiers: .command)
+                Divider()
+                Button("Clear formatting") { notify("folios.clearFormatting") }
             }
 
             CommandMenu("Slide") {
@@ -41,13 +81,19 @@ struct FoliosApp: App {
                     .keyboardShortcut("p", modifiers: [.command, .shift])
             }
 
-            CommandMenu("Insert") {
-                Button("Text Box") { notify("folios.insertText") }
-                    .keyboardShortcut("t", modifiers: [.command, .option])
-                Button("Rectangle") { notify("folios.insertRect") }
-                Button("Ellipse") { notify("folios.insertEllipse") }
-                Button("Line") { notify("folios.insertLine") }
-                Button("Image…") { notify("folios.insertImage") }
+            CommandMenu("Arrange") {
+                Button("Bring to Front") { notify("folios.bringFront") }
+                    .keyboardShortcut("]", modifiers: [.command, .shift])
+                Button("Send to Back") { notify("folios.sendBack") }
+                    .keyboardShortcut("[", modifiers: [.command, .shift])
+                Divider()
+                Button("Duplicate Objects") { notify("folios.duplicateObjects") }
+                    .keyboardShortcut("d", modifiers: .command)
+            }
+
+            CommandMenu("Tools") {
+                Button("Export PDF…") { notify("folios.exportPDF") }
+                    .keyboardShortcut("e", modifiers: [.command, .shift])
             }
 
             CommandGroup(after: .help) {
@@ -83,18 +129,15 @@ struct FoliosApp: App {
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = false
         panel.title = "Open PowerPoint"
-        panel.message = "Choose a .pptx presentation."
+        panel.message = "Choose a .pptx presentation. It will be saved locally in Folios."
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             let deck = try PPTXImporter.importDeck(from: url)
-            let data = try FoliosCodec.encode(deck)
-            let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
-                ?? FileManager.default.temporaryDirectory
-            let dir = docs.appendingPathComponent("Folios", isDirectory: true)
-            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            let fileURL = dir.appendingPathComponent(url.deletingPathExtension().lastPathComponent + ".folios")
-            try data.write(to: fileURL)
-            NSDocumentController.shared.noteNewRecentDocumentURL(url)
+            let fileURL = try FoliosLibrary.importAndSave(
+                deck: deck,
+                suggestedName: url.deletingPathExtension().lastPathComponent,
+                sourceName: url.lastPathComponent
+            )
             NSDocumentController.shared.openDocument(withContentsOf: fileURL, display: true) { _, _, _ in }
         } catch {
             NSAlert(error: error).runModal()

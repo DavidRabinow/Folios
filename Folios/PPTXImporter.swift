@@ -520,15 +520,21 @@ enum PPTXImporter {
     }
 
     private static func mappedFont(_ name: String?) -> String {
-        guard let name else { return "Arial" }
+        guard let name, !name.isEmpty else { return "Arial" }
         if FoliosConstants.fonts.contains(name) { return name }
+        if NSFont(name: name, size: 12) != nil { return name }
         let lower = name.lowercased()
         if lower.contains("georgia") { return "Georgia" }
-        if lower.contains("times") { return "Times New Roman" }
+        if lower.contains("times") || lower.contains("libre baskerville") || lower.contains("playfair") { return "Times New Roman" }
         if lower.contains("courier") { return "Courier New" }
         if lower.contains("trebuchet") { return "Trebuchet MS" }
         if lower.contains("verdana") { return "Verdana" }
-        if lower.contains("helvetica") { return "Helvetica Neue" }
+        if lower.contains("helvetica") || lower.contains("arial") { return "Helvetica Neue" }
+        if lower.contains("futura") { return "Futura" }
+        if lower.contains("optima") { return "Optima" }
+        if lower.contains("palatino") || lower.contains("garamond") { return "Palatino" }
+        if lower.contains("gill") { return "Gill Sans" }
+        if lower.contains("avenir") { return "Avenir Next" }
         return "Arial"
     }
 

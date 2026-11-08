@@ -1,7 +1,14 @@
 import AppKit
 
 enum SlideRenderer {
-    static func draw(slide: FoliosSlide, in rect: CGRect, context: CGContext, selectedIDs: Set<String> = [], showChrome: Bool = false) {
+    static func draw(
+        slide: FoliosSlide,
+        in rect: CGRect,
+        context: CGContext,
+        selectedIDs: Set<String> = [],
+        showChrome: Bool = false,
+        hiddenIDs: Set<String> = []
+    ) {
         context.saveGState()
         context.clip(to: rect)
         let scaleX = rect.width / FoliosConstants.width
@@ -13,24 +20,56 @@ enum SlideRenderer {
         context.setFillColor(bg.cgColor)
         context.fill(CGRect(x: 0, y: 0, width: FoliosConstants.width, height: FoliosConstants.height))
 
-        for element in slide.elements {
+        for element in slide.elements where !hiddenIDs.contains(element.id) {
             draw(element: element, in: context)
             if showChrome, selectedIDs.contains(element.id) {
-                context.setStrokeColor(NSColor.systemBlue.cgColor)
-                context.setLineWidth(2 / max(scaleX, 0.01))
-                context.stroke(element.frame.insetBy(dx: -2, dy: -2))
+                drawSelectionChrome(for: element.frame, scale: max(scaleX, scaleY), in: context)
             }
         }
         context.restoreGState()
     }
 
-    static func image(of slide: FoliosSlide, size: CGSize, selectedIDs: Set<String> = [], showChrome: Bool = false) -> NSImage {
-        let width = max(1, Int(size.width.rounded()))
-        let height = max(1, Int(size.height.rounded()))
+    private static func drawSelectionChrome(for frame: CGRect, scale: CGFloat, in context: CGContext) {
+        let line = max(1.5 / scale, 1)
+        let handle = max(8 / scale, 6)
+        context.setStrokeColor(NSColor(calibratedRed: 0.102, green: 0.451, blue: 0.910, alpha: 1).cgColor)
+        context.setLineWidth(line)
+        context.stroke(frame.insetBy(dx: -2 / scale, dy: -2 / scale))
+
+        let points = [
+            CGPoint(x: frame.minX, y: frame.minY),
+            CGPoint(x: frame.midX, y: frame.minY),
+            CGPoint(x: frame.maxX, y: frame.minY),
+            CGPoint(x: frame.maxX, y: frame.midY),
+            CGPoint(x: frame.maxX, y: frame.maxY),
+            CGPoint(x: frame.midX, y: frame.maxY),
+            CGPoint(x: frame.minX, y: frame.maxY),
+            CGPoint(x: frame.minX, y: frame.midY)
+        ]
+        context.setFillColor(NSColor.white.cgColor)
+        for p in points {
+            let r = CGRect(x: p.x - handle / 2, y: p.y - handle / 2, width: handle, height: handle)
+            context.fill(r)
+            context.stroke(r)
+        }
+    }
+
+    static func image(
+        of slide: FoliosSlide,
+        size: CGSize,
+        selectedIDs: Set<String> = [],
+        showChrome: Bool = false,
+        hiddenIDs: Set<String> = [],
+        scale: CGFloat = 1
+    ) -> NSImage {
+        let pixelScale = max(1, scale)
+        let pointSize = CGSize(width: max(1, size.width), height: max(1, size.height))
+        let pixelsWide = max(1, Int((pointSize.width * pixelScale).rounded()))
+        let pixelsHigh = max(1, Int((pointSize.height * pixelScale).rounded()))
         guard let rep = NSBitmapImageRep(
             bitmapDataPlanes: nil,
-            pixelsWide: width,
-            pixelsHigh: height,
+            pixelsWide: pixelsWide,
+            pixelsHigh: pixelsHigh,
             bitsPerSample: 8,
             samplesPerPixel: 4,
             hasAlpha: true,
@@ -39,19 +78,28 @@ enum SlideRenderer {
             bytesPerRow: 0,
             bitsPerPixel: 0
         ) else {
-            return NSImage(size: size)
+            return NSImage(size: pointSize)
         }
-        rep.size = size
+        // Keep logical size in points; pixelsWide/High carry Retina density.
+        rep.size = pointSize
         NSGraphicsContext.saveGraphicsState()
         if let ctx = NSGraphicsContext(bitmapImageRep: rep) {
             NSGraphicsContext.current = ctx
             let cg = ctx.cgContext
-            cg.translateBy(x: 0, y: size.height)
+            // Flip into top-left origin while staying in point space (NSBitmapImageRep maps points→pixels).
+            cg.translateBy(x: 0, y: pointSize.height)
             cg.scaleBy(x: 1, y: -1)
-            draw(slide: slide, in: CGRect(origin: .zero, size: size), context: cg, selectedIDs: selectedIDs, showChrome: showChrome)
+            draw(
+                slide: slide,
+                in: CGRect(origin: .zero, size: pointSize),
+                context: cg,
+                selectedIDs: selectedIDs,
+                showChrome: showChrome,
+                hiddenIDs: hiddenIDs
+            )
         }
         NSGraphicsContext.restoreGraphicsState()
-        let image = NSImage(size: size)
+        let image = NSImage(size: pointSize)
         image.addRepresentation(rep)
         return image
     }

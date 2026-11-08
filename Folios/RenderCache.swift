@@ -12,8 +12,15 @@ enum RenderCache {
         return image
     }
 
-    static func thumbnail(slideID: String, revision: Int, size: CGSize, render: () -> NSImage) -> NSImage {
-        let key = NSString(string: "\(slideID)-\(revision)-\(Int(size.width))x\(Int(size.height))")
+    static func thumbnail(
+        slideID: String,
+        revision: Int,
+        size: CGSize,
+        scale: CGFloat = 1,
+        render: () -> NSImage
+    ) -> NSImage {
+        let pixelScale = max(1, scale)
+        let key = NSString(string: "\(slideID)-\(revision)-\(Int(size.width))x\(Int(size.height))@\(pixelScale)")
         if let cached = thumbs.object(forKey: key) { return cached }
         let image = render()
         thumbs.setObject(image, forKey: key)

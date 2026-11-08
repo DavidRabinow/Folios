@@ -2,39 +2,33 @@ import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
 
-private enum FoliosChrome {
-    static let blue = Color(red: 0.102, green: 0.451, blue: 0.910) // #1a73e8
-    static let softBlue = Color(red: 0.827, green: 0.890, blue: 0.992) // #d3e3fd
-    static let ink = Color(red: 0.125, green: 0.129, blue: 0.141) // #202124
-    static let mute = Color(red: 0.373, green: 0.388, blue: 0.412)
-    static let canvas = Color(red: 0.941, green: 0.949, blue: 0.961) // #f0f2f5
-    static let line = Color(red: 0.890, green: 0.902, blue: 0.922)
-}
-
 struct WelcomeView: View {
     var onOpenDocument: () -> Void = {}
-    @State private var recents: [URL] = []
+    @State private var library: [FoliosLibrary.Entry] = []
     @State private var importError: String?
     @State private var isImporting = false
+    @State private var dropTargeted = false
 
-    private let columns = [GridItem(.adaptive(minimum: 210, maximum: 260), spacing: 20)]
+    private let templateColumns = [GridItem(.adaptive(minimum: 200, maximum: 240), spacing: 18)]
+    private let recentColumns = [GridItem(.adaptive(minimum: 200, maximum: 240), spacing: 18)]
 
     var body: some View {
         VStack(spacing: 0) {
             topBar
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    startSection
+                VStack(alignment: .leading, spacing: 32) {
+                    openDropZone
+                    templatesSection
                     recentSection
                 }
-                .padding(.horizontal, 36)
+                .padding(.horizontal, 40)
                 .padding(.vertical, 28)
-                .frame(maxWidth: 1100)
+                .frame(maxWidth: 1120)
                 .frame(maxWidth: .infinity)
             }
-            .background(FoliosChrome.canvas)
+            .background(SlidesChrome.workspace)
         }
-        .frame(minWidth: 980, minHeight: 640)
+        .frame(minWidth: 980, minHeight: 680)
         .preferredColorScheme(.light)
         .alert("Couldn’t open presentation", isPresented: Binding(
             get: { importError != nil },
@@ -54,11 +48,13 @@ struct WelcomeView: View {
                 }
             }
         }
-        .onAppear(perform: refreshRecents)
+        .onAppear(perform: refreshLibrary)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            refreshRecents()
+            refreshLibrary()
         }
     }
+
+    // MARK: - Top bar
 
     private var topBar: some View {
         HStack(spacing: 14) {
@@ -68,9 +64,14 @@ struct WelcomeView: View {
                         .resizable()
                         .frame(width: 34, height: 34)
                 }
-                Text("Folios")
-                    .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(FoliosChrome.ink)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Folios")
+                        .font(.system(size: 22, weight: .medium))
+                        .foregroundStyle(SlidesChrome.ink)
+                    Text("Local Google Slides for Mac")
+                        .font(.system(size: 11))
+                        .foregroundStyle(SlidesChrome.mute)
+                }
             }
 
             Spacer()
@@ -78,233 +79,269 @@ struct WelcomeView: View {
             Button(action: openExisting) {
                 Label("Open PowerPoint", systemImage: "folder")
                     .font(.system(size: 13, weight: .semibold))
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
             }
             .buttonStyle(.plain)
             .background(Capsule().fill(Color.white))
-            .overlay(Capsule().stroke(FoliosChrome.line, lineWidth: 1))
+            .overlay(Capsule().stroke(SlidesChrome.line, lineWidth: 1))
             .keyboardShortcut("o", modifiers: .command)
 
             Button(action: newBlank) {
                 Label("New presentation", systemImage: "plus")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color(red: 0.067, green: 0.157, blue: 0.298))
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 9)
+                    .foregroundStyle(SlidesChrome.primaryInk)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 10)
             }
             .buttonStyle(.plain)
-            .background(Capsule().fill(FoliosChrome.softBlue))
+            .background(Capsule().fill(SlidesChrome.softBlue))
             .keyboardShortcut("n", modifiers: .command)
         }
         .padding(.horizontal, 28)
         .padding(.vertical, 14)
         .background(Color.white)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(FoliosChrome.line).frame(height: 1)
+            Rectangle().fill(SlidesChrome.line).frame(height: 1)
         }
     }
 
-    private var startSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Start a new presentation")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(FoliosChrome.ink)
+    // MARK: - Big open / drop zone
 
-            HStack(alignment: .top, spacing: 18) {
-                templateCard(
-                    title: "Blank",
-                    subtitle: "16:9",
-                    action: newBlank
-                ) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(Color.white)
-                        Image(systemName: "plus")
-                            .font(.system(size: 36, weight: .light))
-                            .foregroundStyle(FoliosChrome.blue)
-                    }
-                }
+    private var openDropZone: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Open a presentation")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(SlidesChrome.ink)
 
-                templateCard(
-                    title: "Field Notes",
-                    subtitle: "Sample deck",
-                    action: openFieldNotes
-                ) {
-                    Image(nsImage: SlideRenderer.image(of: SampleDeck.fieldNotes().slides[0], size: CGSize(width: 420, height: 236)))
-                        .resizable()
-                        .scaledToFill()
-                }
-
-                templateCard(
-                    title: "Open .pptx",
-                    subtitle: "Import slides",
-                    action: openExisting
-                ) {
-                    ZStack {
-                        LinearGradient(
-                            colors: [Color(red: 0.90, green: 0.45, blue: 0.22), Color(red: 0.75, green: 0.22, blue: 0.17)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                        VStack(spacing: 8) {
-                            Image(systemName: "doc.richtext.fill")
-                                .font(.system(size: 34))
-                                .foregroundStyle(.white)
-                            Text("PPTX")
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(.white.opacity(0.95))
-                        }
-                    }
-                }
-
-                Spacer(minLength: 0)
-            }
-        }
-    }
-
-    private var recentSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("Recent presentations")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(FoliosChrome.ink)
-                Spacer()
-                if !recents.isEmpty {
-                    Button("Clear recents") {
-                        NSDocumentController.shared.clearRecentDocuments(nil)
-                        refreshRecents()
-                    }
-                    .buttonStyle(.plain)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(FoliosChrome.blue)
-                }
-            }
-
-            if recents.isEmpty {
-                VStack(spacing: 10) {
-                    Image(systemName: "rectangle.stack")
-                        .font(.system(size: 40, weight: .light))
-                        .foregroundStyle(FoliosChrome.mute.opacity(0.45))
-                    Text("No recent presentations")
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(FoliosChrome.mute)
-                    Text("Open a .pptx deck or start from blank — export to PDF anytime.")
-                        .font(.system(size: 13))
-                        .foregroundStyle(FoliosChrome.mute.opacity(0.85))
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 56)
-                .background(
-                    RoundedRectangle(cornerRadius: 12)
-                        .strokeBorder(FoliosChrome.line, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
-                        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.55)))
-                )
-            } else {
-                LazyVGrid(columns: columns, alignment: .leading, spacing: 22) {
-                    ForEach(recents, id: \.self) { url in
-                        recentCard(url)
-                    }
-                }
-            }
-        }
-    }
-
-    private func templateCard<Thumb: View>(
-        title: String,
-        subtitle: String,
-        action: @escaping () -> Void,
-        @ViewBuilder thumb: () -> Thumb
-    ) -> some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 8) {
-                thumb()
-                    .frame(width: 210, height: 118)
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 4)
-                            .stroke(FoliosChrome.line, lineWidth: 1)
+            ZStack {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(dropTargeted ? SlidesChrome.softBlue.opacity(0.55) : Color.white)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(
+                        dropTargeted ? SlidesChrome.blue : SlidesChrome.line,
+                        style: StrokeStyle(lineWidth: dropTargeted ? 2 : 1.5, dash: dropTargeted ? [] : [7, 5])
                     )
-                    .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
 
-                Text(title)
+                VStack(spacing: 14) {
+                    ZStack {
+                        Circle()
+                            .fill(SlidesChrome.softBlue)
+                            .frame(width: 64, height: 64)
+                        Image(systemName: "arrow.up.doc.fill")
+                            .font(.system(size: 26, weight: .medium))
+                            .foregroundStyle(SlidesChrome.blue)
+                    }
+                    Text("Drop a .pptx file here")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(SlidesChrome.ink)
+                    Text("or open from Finder — works fully offline")
+                        .font(.system(size: 13))
+                        .foregroundStyle(SlidesChrome.mute)
+
+                    HStack(spacing: 12) {
+                        Button(action: openExisting) {
+                            Text("Choose PowerPoint…")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 22)
+                                .padding(.vertical, 12)
+                                .background(Capsule().fill(SlidesChrome.blue))
+                        }
+                        .buttonStyle(.plain)
+
+                        Button(action: newBlank) {
+                            Text("Start blank")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(SlidesChrome.primaryInk)
+                                .padding(.horizontal, 20)
+                                .padding(.vertical, 12)
+                                .background(Capsule().fill(SlidesChrome.softBlue))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.top, 4)
+                }
+                .padding(28)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 220)
+            .onDrop(of: [.fileURL], isTargeted: $dropTargeted) { providers in
+                handleDrop(providers)
+            }
+        }
+    }
+
+    // MARK: - Templates
+
+    private var templatesSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Start from a free template")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(SlidesChrome.ink)
+            Text("Editable locally — no account, no cloud.")
+                .font(.system(size: 12))
+                .foregroundStyle(SlidesChrome.mute)
+
+            LazyVGrid(columns: templateColumns, alignment: .leading, spacing: 18) {
+                ForEach(DemoDecks.all) { template in
+                    templateCard(template)
+                }
+            }
+        }
+    }
+
+    private func templateCard(_ template: DemoDecks.Template) -> some View {
+        Button {
+            createAndOpen(deck: template.make(), suggestedName: template.title)
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                Image(nsImage: templateThumbnail(template))
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(SlidesChrome.line))
+                    .shadow(color: .black.opacity(0.08), radius: 8, y: 3)
+
+                Text(template.title)
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(FoliosChrome.ink)
-                Text(subtitle)
+                    .foregroundStyle(SlidesChrome.ink)
+                    .lineLimit(1)
+                Text(template.subtitle)
                     .font(.system(size: 11))
-                    .foregroundStyle(FoliosChrome.mute)
+                    .foregroundStyle(SlidesChrome.mute)
+                    .lineLimit(1)
             }
         }
         .buttonStyle(.plain)
     }
 
-    private func recentCard(_ url: URL) -> some View {
+    private func templateThumbnail(_ template: DemoDecks.Template) -> NSImage {
+        let pointSize = CGSize(width: 420, height: 236)
+        let scale = NSScreen.main?.backingScaleFactor ?? 2
+        return RenderCache.thumbnail(
+            slideID: "demo-\(template.id)",
+            revision: 1,
+            size: pointSize,
+            scale: scale
+        ) {
+            let deck = template.make()
+            let slide = deck.slides.first ?? .blank()
+            return SlideRenderer.image(of: slide, size: pointSize, scale: scale)
+        }
+    }
+
+    // MARK: - Local library (saved on this Mac)
+
+    private var recentSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text("Your presentations")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(SlidesChrome.ink)
+                Spacer()
+                if !library.isEmpty {
+                    Button("Clear library") {
+                        FoliosLibrary.clearAll()
+                        refreshLibrary()
+                    }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(SlidesChrome.blue)
+                }
+            }
+            Text("Saved on this Mac — reopen anytime, fully offline.")
+                .font(.system(size: 12))
+                .foregroundStyle(SlidesChrome.mute)
+
+            if library.isEmpty {
+                Text("Upload a .pptx or start a template — it stays here after you quit.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(SlidesChrome.mute)
+                    .padding(.vertical, 8)
+            } else {
+                LazyVGrid(columns: recentColumns, alignment: .leading, spacing: 18) {
+                    ForEach(library) { entry in
+                        libraryCard(entry)
+                    }
+                }
+            }
+        }
+    }
+
+    private func libraryCard(_ entry: FoliosLibrary.Entry) -> some View {
         Button {
-            open(url)
+            open(entry.url)
         } label: {
             VStack(alignment: .leading, spacing: 8) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(Color.white)
-                    Image(systemName: url.pathExtension.lowercased() == "pptx" ? "doc.richtext" : "rectangle.stack")
-                        .font(.system(size: 28))
-                        .foregroundStyle(url.pathExtension.lowercased() == "pptx"
-                                         ? Color(red: 0.80, green: 0.30, blue: 0.16)
-                                         : FoliosChrome.blue)
-                }
-                .frame(height: 118)
-                .overlay(RoundedRectangle(cornerRadius: 4).stroke(FoliosChrome.line, lineWidth: 1))
-                .shadow(color: .black.opacity(0.05), radius: 6, y: 2)
+                Image(nsImage: libraryThumbnail(entry))
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(SlidesChrome.line))
+                    .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
 
-                Text(url.deletingPathExtension().lastPathComponent)
+                Text(entry.title)
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(FoliosChrome.ink)
+                    .foregroundStyle(SlidesChrome.ink)
                     .lineLimit(2)
-                Text(url.pathExtension.uppercased())
+                Text("On this Mac")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(FoliosChrome.mute)
+                    .foregroundStyle(SlidesChrome.mute)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(.plain)
         .contextMenu {
             Button("Reveal in Finder") {
-                NSWorkspace.shared.activateFileViewerSelecting([url])
+                NSWorkspace.shared.activateFileViewerSelecting([entry.url])
             }
-            Button("Remove from Recents", role: .destructive) {
-                removeRecent(url)
+            Button("Remove from library", role: .destructive) {
+                FoliosLibrary.remove(entry)
+                refreshLibrary()
             }
         }
     }
 
-    private func refreshRecents() {
-        recents = NSDocumentController.shared.recentDocumentURLs.filter {
-            let ext = $0.pathExtension.lowercased()
-            return ext == "pptx" || ext == "folios"
+    private func libraryThumbnail(_ entry: FoliosLibrary.Entry) -> NSImage {
+        let pointSize = CGSize(width: 420, height: 236)
+        let scale = NSScreen.main?.backingScaleFactor ?? 2
+        let revision = Int(entry.updatedAt.timeIntervalSince1970)
+        return RenderCache.thumbnail(
+            slideID: "lib-\(entry.id)",
+            revision: revision,
+            size: pointSize,
+            scale: scale
+        ) {
+            if let data = try? Data(contentsOf: entry.url),
+               let deck = try? FoliosCodec.decode(data),
+               let slide = deck.slides.first {
+                return SlideRenderer.image(of: slide, size: pointSize, scale: scale)
+            }
+            return NSImage(size: pointSize)
         }
+    }
+
+    // MARK: - Actions
+
+    private func refreshLibrary() {
+        library = FoliosLibrary.loadEntries()
     }
 
     private func newBlank() {
-        do {
-            try NSDocumentController.shared.openUntitledDocumentAndDisplay(true)
-            onOpenDocument()
-        } catch {
-            importError = error.localizedDescription
-        }
-    }
-
-    private func openFieldNotes() {
-        createAndOpen(deck: SampleDeck.fieldNotes(), suggestedName: "Field Notes")
+        createAndOpen(deck: DemoDecks.all.first(where: { $0.id == "blank" })!.make(), suggestedName: "Untitled presentation")
     }
 
     private func openExisting() {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [PPTXImporter.powerpointType]
+        panel.allowedContentTypes = [PPTXImporter.powerpointType, .foliosDeck]
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
-        panel.title = "Open PowerPoint"
-        panel.message = "Choose a .pptx presentation to open in Folios."
+        panel.title = "Open presentation"
+        panel.message = "Choose a .pptx or .folios file. It will be saved locally in Folios."
         panel.prompt = "Open"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         open(url)
@@ -315,13 +352,34 @@ struct WelcomeView: View {
             importPPTX(url)
             return
         }
+        // If this .folios isn't already in the library folder, copy it in.
+        let libraryRoot = FoliosLibrary.root.standardizedFileURL
+        if url.standardizedFileURL.deletingLastPathComponent() != libraryRoot {
+            do {
+                let deck = try FoliosCodec.decode(Data(contentsOf: url))
+                let saved = try FoliosLibrary.importAndSave(
+                    deck: deck,
+                    suggestedName: url.deletingPathExtension().lastPathComponent,
+                    sourceName: url.lastPathComponent
+                )
+                openLibraryFile(saved)
+            } catch {
+                importError = error.localizedDescription
+            }
+            return
+        }
+        FoliosLibrary.touch(url: url)
+        openLibraryFile(url)
+    }
+
+    private func openLibraryFile(_ url: URL) {
         NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, error in
             if let error {
                 importError = error.localizedDescription
                 return
             }
-            NSDocumentController.shared.noteNewRecentDocumentURL(url)
-            refreshRecents()
+            FoliosLibrary.touch(url: url)
+            refreshLibrary()
             onOpenDocument()
         }
     }
@@ -333,9 +391,11 @@ struct WelcomeView: View {
                 let deck = try PPTXImporter.importDeck(from: url)
                 DispatchQueue.main.async {
                     isImporting = false
-                    createAndOpen(deck: deck, suggestedName: url.deletingPathExtension().lastPathComponent)
-                    NSDocumentController.shared.noteNewRecentDocumentURL(url)
-                    refreshRecents()
+                    createAndOpen(
+                        deck: deck,
+                        suggestedName: url.deletingPathExtension().lastPathComponent,
+                        sourceName: url.lastPathComponent
+                    )
                 }
             } catch {
                 DispatchQueue.main.async {
@@ -346,38 +406,31 @@ struct WelcomeView: View {
         }
     }
 
-    private func removeRecent(_ url: URL) {
-        let remaining = NSDocumentController.shared.recentDocumentURLs.filter { $0 != url }
-        NSDocumentController.shared.clearRecentDocuments(nil)
-        for item in remaining.reversed() {
-            NSDocumentController.shared.noteNewRecentDocumentURL(item)
+    private func handleDrop(_ providers: [NSItemProvider]) -> Bool {
+        guard let provider = providers.first else { return false }
+        provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, _ in
+            var url: URL?
+            if let data = item as? Data {
+                url = URL(dataRepresentation: data, relativeTo: nil)
+            } else if let value = item as? URL {
+                url = value
+            }
+            guard let url else { return }
+            DispatchQueue.main.async {
+                open(url)
+            }
         }
-        refreshRecents()
+        return true
     }
 
-    private func createAndOpen(deck: FoliosDeck, suggestedName: String) {
+    private func createAndOpen(deck: FoliosDeck, suggestedName: String, sourceName: String? = nil) {
         do {
-            let data = try FoliosCodec.encode(deck)
-            let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
-                ?? FileManager.default.temporaryDirectory
-            let foliosDir = dir.appendingPathComponent("Folios", isDirectory: true)
-            try FileManager.default.createDirectory(at: foliosDir, withIntermediateDirectories: true)
-            var fileURL = foliosDir.appendingPathComponent("\(suggestedName).folios")
-            var n = 2
-            while FileManager.default.fileExists(atPath: fileURL.path) {
-                fileURL = foliosDir.appendingPathComponent("\(suggestedName) \(n).folios")
-                n += 1
-            }
-            try data.write(to: fileURL)
-            NSDocumentController.shared.openDocument(withContentsOf: fileURL, display: true) { _, _, error in
-                if let error {
-                    importError = error.localizedDescription
-                    return
-                }
-                NSDocumentController.shared.noteNewRecentDocumentURL(fileURL)
-                refreshRecents()
-                onOpenDocument()
-            }
+            let fileURL = try FoliosLibrary.importAndSave(
+                deck: deck,
+                suggestedName: suggestedName,
+                sourceName: sourceName
+            )
+            openLibraryFile(fileURL)
         } catch {
             importError = error.localizedDescription
         }
