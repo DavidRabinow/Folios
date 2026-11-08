@@ -53,12 +53,23 @@ final class CanvasHostView: NSView {
             width: slideSize.width,
             height: slideSize.height
         )
-        imageView.image = SlideRenderer.image(
-            of: document.activeSlide,
-            size: slideSize,
-            selectedIDs: document.selectedElementIDs,
-            showChrome: true
-        )
+        let slide = document.activeSlide
+        if document.selectedElementIDs.isEmpty {
+            imageView.image = RenderCache.thumbnail(
+                slideID: "canvas-\(slide.id)",
+                revision: slide.contentToken,
+                size: CGSize(width: slideSize.width.rounded(), height: slideSize.height.rounded())
+            ) {
+                SlideRenderer.image(of: slide, size: slideSize)
+            }
+        } else {
+            imageView.image = SlideRenderer.image(
+                of: slide,
+                size: slideSize,
+                selectedIDs: document.selectedElementIDs,
+                showChrome: true
+            )
+        }
     }
 
     private func canvasSize(in available: CGSize, zoom: FoliosDocument.ZoomMode) -> CGSize {

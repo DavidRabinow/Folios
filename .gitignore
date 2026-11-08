@@ -4,3 +4,4 @@ DerivedData/
 xcuserdata/
 .DS_Store
 *.swp
+# Keep sources, sample decks, and dist/ tracked — never ignore them.

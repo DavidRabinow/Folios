@@ -8,7 +8,7 @@ extension UTType {
 }
 
 final class FoliosDocument: ReferenceFileDocument, ObservableObject {
-    static var readableContentTypes: [UTType] { [.foliosDeck, .json] }
+    static var readableContentTypes: [UTType] { [PPTXImporter.powerpointType, .foliosDeck, .json] }
     static var writableContentTypes: [UTType] { [.foliosDeck] }
 
     @Published var deck: FoliosDeck
@@ -45,15 +45,22 @@ final class FoliosDocument: ReferenceFileDocument, ObservableObject {
         }
     }
 
-    init(deck: FoliosDeck = SampleDeck.fieldNotes()) {
-        self.deck = (try? FoliosCodec.normalize(deck)) ?? SampleDeck.fieldNotes()
+    init(deck: FoliosDeck = FoliosDeck(version: 1, title: "Untitled presentation", slides: [FoliosDeck.layout("title")])) {
+        self.deck = (try? FoliosCodec.normalize(deck))
+            ?? FoliosDeck(version: 1, title: "Untitled presentation", slides: [FoliosDeck.layout("title")])
     }
 
     required init(configuration: ReadConfiguration) throws {
         guard let data = configuration.file.regularFileContents else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        self.deck = try FoliosCodec.decode(data)
+        if configuration.contentType == PPTXImporter.powerpointType
+            || configuration.contentType.identifier.contains("presentation")
+            || PPTXImporter.looksLikePPTX(data) {
+            self.deck = try PPTXImporter.importDeck(data: data)
+        } else {
+            self.deck = try FoliosCodec.decode(data)
+        }
     }
 
     func snapshot(contentType: UTType) throws -> FoliosDeck {

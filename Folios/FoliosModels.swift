@@ -85,6 +85,28 @@ struct FoliosSlide: Identifiable, Codable, Equatable {
     var elements: [FoliosElement]
     var notes: String
 
+    /// Cheap revision token for thumbnail caching.
+    var contentToken: Int {
+        var hasher = Hasher()
+        hasher.combine(background)
+        hasher.combine(notes)
+        hasher.combine(elements.count)
+        for element in elements {
+            hasher.combine(element.id)
+            hasher.combine(element.kind)
+            hasher.combine(element.x)
+            hasher.combine(element.y)
+            hasher.combine(element.w)
+            hasher.combine(element.h)
+            hasher.combine(element.text)
+            hasher.combine(element.src.count)
+            hasher.combine(element.fill)
+            hasher.combine(element.color)
+            hasher.combine(element.size)
+        }
+        return hasher.finalize()
+    }
+
     static func blank(background: String = "#ffffff", elements: [FoliosElement] = [], notes: String = "") -> FoliosSlide {
         FoliosSlide(id: UUID().uuidString, background: background, elements: elements, notes: notes)
     }

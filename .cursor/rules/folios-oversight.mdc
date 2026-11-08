@@ -1,0 +1,41 @@
+---
+description: Folios product north star and agent oversight for the local Mac presentation editor
+alwaysApply: true
+---
+
+# Folios oversight
+
+## Product goal
+
+Build **Folios**: a **local-first, offline Google Slides–class presentation editor for macOS**.
+
+- Runs natively on Mac (SwiftUI + AppKit). No account required for core editing.
+- Feels like Google Slides: welcome/recents gallery, filmstrip, canvas, menus/toolbar, slideshow, PDF export.
+- Opens real **`.pptx`** decks with high visual fidelity; saves/edits as **`.folios`** (and keeps round-trip quality improving).
+- Private by default: decks live on disk; no cloud dependency for editing.
+
+This is the Mac equivalent of “Google Docs/Slides productivity, but local.” Presentations are the current product surface; do not dilute into unrelated apps.
+
+## Non-negotiables
+
+1. **Never delete user decks, sample assets, or `dist/` preview** unless the user explicitly asks.
+2. **Preserve work**: prefer additive commits; do not `git reset --hard`, force-push, or wipe DerivedData as a “fix” without asking.
+3. **PPTX fidelity first**: text, images, backgrounds (including `bg` blip fills), groups/transforms, fonts/sizes, and z-order must match the source as closely as practical.
+4. **Performance**: cache thumbnails/images; do not re-render the whole filmstrip on every keystroke.
+5. **UI bar**: light Google Slides–like chrome (soft blue actions, pill Present/Export). Avoid generic purple AI-slop themes.
+6. After substantive changes: `xcodegen generate` if needed, `xcodebuild … build`, and import tests against real BioCap `.pptx` files when present in Downloads.
+
+## Layout of truth
+
+- `dist/` — approved browser preview + native build brief (reference UX).
+- `Folios/` — native macOS app sources.
+- `sample/FieldNotes.folios` — bundled sample.
+- `FoliosTests/` — document + PPTX import/regression tests.
+- `BUILD.md` — build/run/archive commands.
+- `project.yml` — XcodeGen source of project; regenerate `Folios.xcodeproj` from it.
+
+## Agent behavior
+
+- When unsure, open a BioCap `.pptx` from Downloads, import it, and compare to Google Slides / exported QA PNGs.
+- Ship working increments; keep the app launchable after each stage.
+- If Computer Use is available, drive the real Folios.app for visual QA; otherwise export slide PNGs via tests under `/tmp/folios-qa`.

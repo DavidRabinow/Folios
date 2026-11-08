@@ -1,36 +1,43 @@
 # Folios
 
-Folios is a local-first presentation editor. This repository contains:
+**Local Google Slides for Mac.** Offline presentation editor — open `.pptx`, edit on a real canvas, present, export PDF. Decks stay on your machine.
 
-- `dist/` — approved browser preview (static HTML/JS/CSS)
-- `Folios/` — native macOS app (SwiftUI + AppKit canvas)
-- `sample/FieldNotes.folios` — five-slide sample deck
+## What’s in this repo
 
-Design units are **1280 × 720**. Document format is v1 JSON with the `.folios` extension.
+| Path | Purpose |
+|------|---------|
+| `Folios/` | Native macOS app (SwiftUI + AppKit) |
+| `FoliosTests/` | Import + document tests |
+| `dist/` | Approved browser preview + build brief |
+| `sample/FieldNotes.folios` | Bundled sample deck |
+| `project.yml` | XcodeGen project definition |
+| `AGENTS.md` | Instructions for AI agents working on Folios |
 
-## Preview (browser)
-
-```bash
-python3 -m http.server 8080 --directory dist
-# open http://localhost:8080
-```
-
-## Native macOS app
-
-See [BUILD.md](BUILD.md). Quick start:
+## Run
 
 ```bash
 xcodegen generate
 open Folios.xcodeproj
 ```
 
-Or build from the CLI:
+Or:
 
 ```bash
 xcodebuild -project Folios.xcodeproj -scheme Folios -configuration Debug -derivedDataPath .build/xcode build
 open .build/xcode/Build/Products/Debug/Folios.app
 ```
 
-## Native brief
+Details: [BUILD.md](BUILD.md).
 
-Stage goals and verification checklist: [dist/Folios-Cursor-Brief.md](dist/Folios-Cursor-Brief.md).
+## Formats
+
+- **Open:** `.pptx` (PowerPoint / Google Slides export)
+- **Edit/save:** `.folios` (Folios JSON, 1280×720)
+- **Export:** PDF (one 16:9 page per slide)
+
+## Browser preview
+
+```bash
+python3 -m http.server 8080 --directory dist
+# http://localhost:8080
+```

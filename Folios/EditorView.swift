@@ -69,41 +69,94 @@ struct EditorView: View {
     }
 
     private var toolbar: some View {
-        HStack(spacing: 10) {
-            TextField("Presentation title", text: $document.deck.title)
-                .textFieldStyle(.roundedBorder)
-                .frame(maxWidth: 280)
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                TextField("Presentation title", text: $document.deck.title)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 17, weight: .medium))
+                    .frame(maxWidth: 320)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.25)))
 
-            Divider().frame(height: 20)
+                Spacer()
 
-            Button { insertText() } label: { Label("Text", systemImage: "character.textbox") }
-            Button { insertShape(.rect) } label: { Label("Shape", systemImage: "rectangle") }
-            Button { insertShape(.ellipse) } label: { Label("Ellipse", systemImage: "oval") }
-            Button { insertShape(.line) } label: { Label("Line", systemImage: "line.diagonal") }
-            Button { pickImage() } label: { Label("Image", systemImage: "photo") }
-
-            Spacer()
-
-            Picker("Zoom", selection: $document.zoomMode) {
-                ForEach(FoliosDocument.ZoomMode.allCases, id: \.self) { mode in
-                    Text(mode.label).tag(mode)
+                HStack(spacing: 0) {
+                    Button("Slideshow") { document.isPresenting = true }
+                        .buttonStyle(.plain)
+                        .font(.system(size: 13, weight: .semibold))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                    Divider().frame(height: 18)
+                    Button {
+                        document.isPresenting = true
+                    } label: {
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 10, weight: .bold))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 10)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Present from current slide")
                 }
-            }
-            .pickerStyle(.menu)
-            .frame(width: 100)
-
-            Toggle("Notes", isOn: $document.showNotes)
-                .toggleStyle(.checkbox)
-
-            Button("Slideshow") { document.isPresenting = true }
+                .background(
+                    Capsule().stroke(Color.secondary.opacity(0.35), lineWidth: 1)
+                )
                 .keyboardShortcut("p", modifiers: [.command, .shift])
 
-            Button("Export PDF") { exportPDF() }
-                .keyboardShortcut("e", modifiers: [.command, .shift])
+                Button("Export PDF") { exportPDF() }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color(red: 0.067, green: 0.157, blue: 0.298))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(Capsule().fill(Color(red: 0.827, green: 0.890, blue: 0.992)))
+                    .keyboardShortcut("e", modifiers: [.command, .shift])
+            }
+            .padding(.horizontal, 14)
+            .padding(.top, 10)
+            .padding(.bottom, 8)
+
+            HStack(spacing: 6) {
+                toolButton("Text", systemImage: "character.textbox", action: insertText)
+                toolButton("Shape", systemImage: "rectangle") { insertShape(.rect) }
+                toolButton("Ellipse", systemImage: "oval") { insertShape(.ellipse) }
+                toolButton("Line", systemImage: "line.diagonal") { insertShape(.line) }
+                toolButton("Image", systemImage: "photo", action: pickImage)
+
+                Spacer()
+
+                Picker("Zoom", selection: $document.zoomMode) {
+                    ForEach(FoliosDocument.ZoomMode.allCases, id: \.self) { mode in
+                        Text(mode.label).tag(mode)
+                    }
+                }
+                .pickerStyle(.menu)
+                .frame(width: 90)
+
+                Toggle("Notes", isOn: $document.showNotes)
+                    .toggleStyle(.checkbox)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Color(red: 0.929, green: 0.949, blue: 0.980))
+            .clipShape(RoundedRectangle(cornerRadius: 20))
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(.bar)
+        .background(Color.white)
+        .preferredColorScheme(.light)
+    }
+
+    private func toolButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .labelStyle(.iconOnly)
+                .frame(width: 30, height: 30)
+        }
+        .buttonStyle(.plain)
+        .help(title)
+        .background(RoundedRectangle(cornerRadius: 6).fill(Color.clear))
     }
 
     private var filmstrip: some View {
@@ -134,14 +187,15 @@ struct EditorView: View {
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                             .frame(width: 16, alignment: .trailing)
-                        Image(nsImage: SlideRenderer.image(of: slide, size: CGSize(width: 140, height: 79)))
+                        Image(nsImage: thumb(for: slide))
                             .resizable()
                             .aspectRatio(16 / 9, contentMode: .fit)
                             .clipShape(RoundedRectangle(cornerRadius: 4))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 4)
-                                    .stroke(index == document.activeSlideIndex ? Color.accentColor : Color.secondary.opacity(0.25), lineWidth: index == document.activeSlideIndex ? 2 : 1)
+                                    .stroke(index == document.activeSlideIndex ? Color(red: 0.102, green: 0.451, blue: 0.910) : Color.secondary.opacity(0.25), lineWidth: index == document.activeSlideIndex ? 2 : 1)
                             )
+                            .shadow(color: .black.opacity(0.06), radius: 2, y: 1)
                     }
                     .tag(index)
                     .padding(.vertical, 2)
@@ -159,7 +213,14 @@ struct EditorView: View {
                 .foregroundStyle(.secondary)
                 .padding(10)
         }
-        .background(Color(nsColor: .controlBackgroundColor))
+        .background(Color(red: 0.980, green: 0.984, blue: 0.988))
+    }
+
+    private func thumb(for slide: FoliosSlide) -> NSImage {
+        let size = CGSize(width: 168, height: 94)
+        return RenderCache.thumbnail(slideID: slide.id, revision: slide.contentToken, size: size) {
+            SlideRenderer.image(of: slide, size: size)
+        }
     }
 
     private var notesPane: some View {
