@@ -1,8 +1,8 @@
-# Folios public demos
+# PresentDeck public demos
 
-These decks are **made by Folios for public demo use**.
+These decks are **made by PresentDeck for public demo use**.
 
-You may open, edit, present, and redistribute them with Folios.
+You may open, edit, present, and redistribute them with PresentDeck.
 No account required. Offline only.
 
 | File | Description |
@@ -11,4 +11,4 @@ No account required. Offline only.
 | `Market-Hall_Business-Proposal.pptx` | Business proposal sample |
 | `Stop-Signal_Hackathon.pptx` | Hackathon pitch sample |
 
-Field Notes (`../FieldNotes.folios`) is also a Folios-authored public demo.
+Field Notes (`../FieldNotes.folios`) is also a PresentDeck-authored public demo.

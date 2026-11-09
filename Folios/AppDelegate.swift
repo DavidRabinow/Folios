@@ -77,7 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let window = NSWindow(contentViewController: NSHostingController(rootView: makeWelcomeRoot()))
         window.identifier = NSUserInterfaceItemIdentifier(WelcomeWindowController.windowID)
-        window.title = "Welcome to Folios"
+        window.title = "Welcome to PresentDeck"
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true
         window.setContentSize(NSSize(width: 1080, height: 720))

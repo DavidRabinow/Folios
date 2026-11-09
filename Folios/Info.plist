@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Folios</string>
+	<string>PresentDeck</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Folios</string>
+	<string>PresentDeck</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -22,8 +22,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>Copyright © Folios. All rights reserved.</string>
+	<string>Copyright © PresentDeck. All rights reserved.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSDocumentClass</key>
@@ -51,7 +53,7 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Folios Deck</string>
+			<string>PresentDeck Deck</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
@@ -98,7 +100,7 @@
 				<string>public.data</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>Folios Deck</string>
+			<string>PresentDeck Deck</string>
 			<key>UTTypeIdentifier</key>
 			<string>app.folios.deck</string>
 			<key>UTTypeTagSpecification</key>
@@ -115,6 +117,8 @@
 	<key>NSQuitAlwaysKeepsWindows</key>
 	<false/>
 	<key>NSSupportsAutomaticTermination</key>
+	<false/>
+	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>
 </plist>

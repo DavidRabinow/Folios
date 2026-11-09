@@ -12,7 +12,7 @@ struct FoliosApp: App {
         }
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("New Folios Deck") {
+                Button("New PresentDeck Deck") {
                     try? NSDocumentController.shared.openUntitledDocumentAndDisplay(true)
                 }
                 .keyboardShortcut("n", modifiers: .command)
@@ -97,13 +97,13 @@ struct FoliosApp: App {
             }
 
             CommandGroup(after: .help) {
-                Button("About Folios") { showAbout() }
+                Button("About PresentDeck") { showAbout() }
             }
         }
 
         Settings {
             Form {
-                Text("Folios is a local-first presentation editor.")
+                Text("PresentDeck is a local-first presentation editor.")
                 Text("Bundle ID and signing can be configured in Xcode target settings.")
                     .foregroundStyle(.secondary)
             }
@@ -118,7 +118,7 @@ struct FoliosApp: App {
 
     private func showAbout() {
         let alert = NSAlert()
-        alert.messageText = "Folios"
+        alert.messageText = "PresentDeck"
         alert.informativeText = "Offline presentation editor.\nOpen .pptx · Export PDF\nVersion 0.2.0 (2) · 1280 × 720"
         alert.runModal()
     }
@@ -129,7 +129,7 @@ struct FoliosApp: App {
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = false
         panel.title = "Open PowerPoint"
-        panel.message = "Choose a .pptx presentation. It will be saved locally in Folios."
+        panel.message = "Choose a .pptx presentation. It will be saved locally in PresentDeck."
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             let deck = try PPTXImporter.importDeck(from: url)

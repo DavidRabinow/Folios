@@ -12,6 +12,12 @@ struct WelcomeView: View {
     private let templateColumns = [GridItem(.adaptive(minimum: 200, maximum: 240), spacing: 18)]
     private let recentColumns = [GridItem(.adaptive(minimum: 200, maximum: 240), spacing: 18)]
 
+    private var brandIcon: NSImage {
+        if let named = NSImage(named: "AppIcon"), named.size.width > 0 { return named }
+        if let app = NSApp.applicationIconImage, app.size.width > 0 { return app }
+        return NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             topBar
@@ -58,14 +64,15 @@ struct WelcomeView: View {
 
     private var topBar: some View {
         HStack(spacing: 14) {
-            HStack(spacing: 10) {
-                if let icon = NSApp.applicationIconImage {
-                    Image(nsImage: icon)
-                        .resizable()
-                        .frame(width: 34, height: 34)
-                }
+            HStack(spacing: 12) {
+                Image(nsImage: brandIcon)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 40, height: 40)
+                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .shadow(color: .black.opacity(0.12), radius: 2, y: 1)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Folios")
+                    Text("PresentDeck")
                         .font(.system(size: 22, weight: .medium))
                         .foregroundStyle(SlidesChrome.ink)
                     Text("Local Google Slides for Mac")
@@ -177,7 +184,7 @@ struct WelcomeView: View {
     private var templatesSection: some View {
         VStack(alignment: .leading, spacing: 28) {
             templateGroup(
-                title: "Made by Folios · public demos",
+                title: "Made by PresentDeck · public demos",
                 caption: "Real decks you can open, edit, and present offline.",
                 templates: DemoDecks.publicDemos
             )
@@ -360,7 +367,7 @@ struct WelcomeView: View {
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         panel.title = "Open presentation"
-        panel.message = "Choose a .pptx or .folios file. It will be saved locally in Folios."
+        panel.message = "Choose a .pptx or .folios file. It will be saved locally in PresentDeck."
         panel.prompt = "Open"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         open(url)

@@ -1,8 +1,8 @@
-# Folios native build
+# PresentDeck (Folios) native build
 
 Offline macOS presentation editor (macOS 14+). Preview reference lives in `dist/`.
 
-**Version:** 0.2.0 (build 2)
+**Version:** 0.3.0 (build 7)
 
 ## Generate and open
 
@@ -16,14 +16,14 @@ open Folios.xcodeproj
 
 ```bash
 xcodegen generate
-xcodebuild -project Folios.xcodeproj -scheme Folios -configuration Debug -derivedDataPath .build/xcode build
-open .build/xcode/Build/Products/Debug/Folios.app
+xcodebuild -project Folios.xcodeproj -scheme PresentDeck -configuration Debug -derivedDataPath .build/xcode build
+open .build/xcode/Build/Products/Debug/PresentDeck.app
 ```
 
 ## Tests
 
 ```bash
-xcodebuild -project Folios.xcodeproj -scheme Folios -configuration Debug -derivedDataPath .build/xcode test
+xcodebuild -project Folios.xcodeproj -scheme PresentDeck -configuration Debug -derivedDataPath .build/xcode test
 ```
 
 ## Release / Mac App Store
@@ -41,9 +41,9 @@ xcodebuild -project Folios.xcodeproj -scheme Folios -configuration Debug -derive
 ```bash
 xcodegen generate
 # In project.yml / Xcode: set DEVELOPMENT_TEAM and a non-adhoc CODE_SIGN_IDENTITY
-xcodebuild -project Folios.xcodeproj -scheme Folios -configuration Release \
+xcodebuild -project Folios.xcodeproj -scheme PresentDeck -configuration Release \
   -derivedDataPath .build/xcode \
-  -archivePath .build/Folios.xcarchive \
+  -archivePath .build/PresentDeck.xcarchive \
   archive
 ```
 

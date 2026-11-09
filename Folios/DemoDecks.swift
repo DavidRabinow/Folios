@@ -11,14 +11,14 @@ enum DemoDecks {
         let make: () -> FoliosDeck
     }
 
-    /// Featured public demos — made by Folios for anyone to open and edit.
+    /// Featured public demos — made by PresentDeck for anyone to open and edit.
     static let publicDemos: [Template] = [
         Template(
             id: "folios-field-notes",
             title: "Field Notes",
-            subtitle: "Photo essay sample by Folios",
+            subtitle: "Photo essay sample by PresentDeck",
             accent: "#183f34",
-            badge: "Made by Folios · Public demo",
+            badge: "Made by PresentDeck · Public demo",
             make: SampleDeck.fieldNotes
         ),
         Template(
@@ -26,7 +26,7 @@ enum DemoDecks {
             title: "Relay Stock",
             subtitle: "VC pitch deck",
             accent: "#0b8043",
-            badge: "Made by Folios · Public demo",
+            badge: "Made by PresentDeck · Public demo",
             make: { loadBundledPPTX(named: "Relay-Stock_VC-Pitch", title: "Relay Stock") }
         ),
         Template(
@@ -34,7 +34,7 @@ enum DemoDecks {
             title: "Market Hall",
             subtitle: "Business proposal",
             accent: "#e37400",
-            badge: "Made by Folios · Public demo",
+            badge: "Made by PresentDeck · Public demo",
             make: { loadBundledPPTX(named: "Market-Hall_Business-Proposal", title: "Market Hall") }
         ),
         Template(
@@ -42,7 +42,7 @@ enum DemoDecks {
             title: "Stop Signal",
             subtitle: "Hackathon pitch",
             accent: "#1a73e8",
-            badge: "Made by Folios · Public demo",
+            badge: "Made by PresentDeck · Public demo",
             make: { loadBundledPPTX(named: "Stop-Signal_Hackathon", title: "Stop Signal") }
         )
     ]

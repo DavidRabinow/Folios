@@ -9,9 +9,9 @@ settings:
   base:
     SWIFT_VERSION: "5.10"
     MACOSX_DEPLOYMENT_TARGET: "14.0"
-    CURRENT_PROJECT_VERSION: 2
-    MARKETING_VERSION: "0.2.0"
-    PRODUCT_NAME: Folios
+    CURRENT_PROJECT_VERSION: 8
+    MARKETING_VERSION: "0.3.0"
+    PRODUCT_NAME: PresentDeck
 targets:
   Folios:
     type: application
@@ -35,17 +35,24 @@ targets:
           - README.md
     settings:
       base:
+        PRODUCT_NAME: PresentDeck
+        PRODUCT_MODULE_NAME: Folios
         PRODUCT_BUNDLE_IDENTIFIER: app.folios.Folios
         INFOPLIST_FILE: Folios/Info.plist
         GENERATE_INFOPLIST_FILE: false
         CODE_SIGN_STYLE: Automatic
-        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: 94WL5MWQW6
+        CODE_SIGN_ENTITLEMENTS: Folios/Folios.entitlements
         ENABLE_HARDENED_RUNTIME: true
+        ENABLE_APP_SANDBOX: true
         COMBINE_HIDPI_IMAGES: true
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
-        MARKETING_VERSION: "0.2.0"
-        CURRENT_PROJECT_VERSION: 2
+        MARKETING_VERSION: "0.3.0"
+        CURRENT_PROJECT_VERSION: 8
+      configs:
+        Debug:
+          CODE_SIGN_IDENTITY: "-"
   FoliosTests:
     type: bundle.unit-test
     platform: macOS
@@ -59,10 +66,10 @@ targets:
         PRODUCT_MODULE_NAME: FoliosTests
         PRODUCT_BUNDLE_IDENTIFIER: app.folios.FoliosTests
         GENERATE_INFOPLIST_FILE: true
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Folios.app/Contents/MacOS/Folios"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/PresentDeck.app/Contents/MacOS/PresentDeck"
         BUNDLE_LOADER: "$(TEST_HOST)"
 schemes:
-  Folios:
+  PresentDeck:
     build:
       targets:
         Folios: all
@@ -72,3 +79,5 @@ schemes:
         - FoliosTests
     run:
       config: Debug
+    archive:
+      config: Release

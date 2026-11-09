@@ -28,7 +28,7 @@ enum PrintExport {
         guard let op = pdf.printOperation(for: printInfo, scalingMode: .pageScaleToFit, autoRotate: true) else {
             throw CocoaError(.fileWriteUnknown)
         }
-        op.jobTitle = title.isEmpty ? "Folios presentation" : title
+        op.jobTitle = title.isEmpty ? "PresentDeck presentation" : title
         op.showsPrintPanel = true
         op.showsProgressPanel = true
         op.run()

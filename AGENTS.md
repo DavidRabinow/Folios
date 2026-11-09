@@ -1,8 +1,8 @@
-# Folios — agent brief
+# PresentDeck (Folios) — agent brief
 
 ## Mission
 
-Create a **local Google Slides for Mac**: offline presentation editing that opens `.pptx`, edits smoothly, presents, and exports PDF — without requiring the cloud.
+Create **PresentDeck**: a **local Google Slides for Mac** — offline presentation editing that opens `.pptx`, edits smoothly, presents, and exports PDF — without requiring the cloud. App Store display name is **PresentDeck** (bundle id remains `app.folios.Folios`).
 
 North star UX: Google Slides (welcome gallery, filmstrip, canvas, Present, Export PDF).  
 North star product: private, local-first productivity on macOS.
